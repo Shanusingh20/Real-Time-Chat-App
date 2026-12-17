@@ -90,7 +90,7 @@ export const login = async (req, res) => {
             await user.save();
         }
         const tokenData = {
-            userId: user._id
+            userId: user._id,
         }
         const token = await jwt.sign(tokenData, process.env.JWT_SECRET_KEY, {expiresIn: '1d'});
 
@@ -126,4 +126,25 @@ export const getOtherUsers = async(req, res) => {
     } catch (error) {
         return res.status(500).json({message: "Internal server error"});
     }
-}
+};
+
+export const getCurrentUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.id).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            user
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+};
